@@ -97,6 +97,46 @@ public:
     int orden() const {
         return cantidad;
     }
+
+    bool existeArista(int origen, int destino) const {
+        if (!existeVertice(origen) || !existeVertice(destino)) {
+            return false;
+        }
+
+        return matriz[origen][destino] != -1;
+    }
+
+    bool agregarArista(int origen, int destino, int peso = 1) {
+        if (!existeVertice(origen) || !existeVertice(destino)) {
+            return false;
+        }
+
+        if (peso < 0 || existeArista(origen, destino)) {
+            return false;
+        }
+
+        matriz[origen][destino] = peso;
+
+        if (!dirigido) {
+            matriz[destino][origen] = peso;
+        }
+
+        return true;
+    }
+
+    bool eliminarArista(int origen, int destino) {
+        if (!existeArista(origen, destino)) {
+            return false;
+        }
+
+        matriz[origen][destino] = -1;
+
+        if (!dirigido) {
+            matriz[destino][origen] = -1;
+        }
+
+        return true;
+    }
 };
 
 #endif

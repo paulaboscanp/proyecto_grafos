@@ -1,5 +1,4 @@
 #include <iostream>
-#include <string>
 #include "grafo_matriz.h"
 
 using namespace std;
@@ -7,44 +6,51 @@ using namespace std;
 int main() {
     GrafoMatriz<int> grafo;
 
-    grafo.agregarVertice(10);
-    grafo.agregarVertice(20);
-    grafo.agregarVertice(30);
+    int a = grafo.agregarVertice(10);
+    int b = grafo.agregarVertice(20);
+    int c = grafo.agregarVertice(30);
 
-    cout << "Orden del grafo: "
-         << grafo.orden() << endl;
+    grafo.agregarArista(a, b, 5);
+    grafo.agregarArista(b, c, 3);
 
-    const int* encontrado = grafo.buscarVertice(1);
+    cout << "Conexion A-B: "
+         << grafo.existeArista(a, b) << endl;
 
-    if (encontrado != nullptr) {
-        cout << "Vertice encontrado: "
-             << *encontrado << endl;
-    }
+    cout << "Conexion B-A: "
+         << grafo.existeArista(b, a) << endl;
 
-    cout << "Indice negativo: "
-         << grafo.existeVertice(-1) << endl;
+    cout << "Conexion invalida: "
+         << grafo.agregarArista(a, 150) << endl;
 
-    cout << "Indice fuera de rango: "
-         << grafo.existeVertice(150) << endl;
+    cout << "Conexion duplicada: "
+         << grafo.agregarArista(a, b) << endl;
 
-    GrafoMatriz<string> ciudades;
+    cout << "Peso negativo: "
+         << grafo.agregarArista(a, c, -5) << endl;
 
-    ciudades.agregarVertice("Maracaibo");
-    ciudades.agregarVertice("Caracas");
+    cout << "Peso cero: "
+         << grafo.agregarArista(a, c, 0) << endl;
 
-    cout << "Orden del grafo de ciudades: "
-         << ciudades.orden() << endl;
+    grafo.eliminarArista(a, b);
 
-    GrafoMatriz<int> pequeno(2);
+    cout << "Conexion A-B eliminada: "
+         << !grafo.existeArista(a, b) << endl;
 
-    pequeno.agregarVertice(10);
-    pequeno.agregarVertice(20);
+    cout << "Conexion B-A eliminada: "
+         << !grafo.existeArista(b, a) << endl;
 
-    try {
-        pequeno.agregarVertice(30);
-    } catch (const overflow_error& error) {
-        cout << error.what() << endl;
-    }
+    GrafoMatriz<int> dirigido(100, true);
+
+    int x = dirigido.agregarVertice(10);
+    int y = dirigido.agregarVertice(20);
+
+    dirigido.agregarArista(x, y);
+
+    cout << "Conexion dirigida X-Y: "
+         << dirigido.existeArista(x, y) << endl;
+
+    cout << "Conexion dirigida Y-X: "
+         << dirigido.existeArista(y, x) << endl;
 
     return 0;
 }
