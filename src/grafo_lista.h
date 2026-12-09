@@ -81,6 +81,95 @@ public:
     int orden() const {
         return cantidad;
     }
+
+    bool existeArista(int origen, int destino) {
+    Nodo<T>* nodo = buscarVertice(origen);
+
+    if (nodo == nullptr) {
+        return false;
+    }
+
+    Arista* actual = nodo->adyacentes;
+
+    while (actual != nullptr) {
+        if (actual->destino == destino) {
+            return true;
+        }
+
+        actual = actual->siguiente;
+    }
+
+        return false;
+    }
+
+    bool agregarArista(int origen, int destino, int peso = 1) {
+        Nodo<T>* a = buscarVertice(origen);
+        Nodo<T>* b = buscarVertice(destino);
+
+        if (a == nullptr || b == nullptr || peso < 0) {
+            return false;
+        }
+
+        if (existeArista(origen, destino)) {
+            return false;
+        }
+
+        Arista* nueva = new Arista(destino, peso);
+        Arista* inversa = nullptr;
+
+        if (!dirigido && origen != destino) {
+            try {
+                inversa = new Arista(origen, peso);
+            } catch (...) {
+                delete nueva;
+                throw;
+            }
+        }
+
+        nueva->siguiente = a->adyacentes;
+        a->adyacentes = nueva;
+
+        if (inversa != nullptr) {
+            inversa->siguiente = b->adyacentes;
+            b->adyacentes = inversa;
+        }
+
+        return true;
+    }
+
+    bool eliminarArista(int origen, int destino) {
+    Nodo<T>* nodo = buscarVertice(origen);
+
+    if (nodo == nullptr) {
+        return false;
+    }
+
+    Arista* actual = nodo->adyacentes;
+    Arista* anterior = nullptr;
+
+    while (actual != nullptr) {
+        if (actual->destino == destino) {
+            if (anterior == nullptr) {
+                nodo->adyacentes = actual->siguiente;
+            } else {
+                anterior->siguiente = actual->siguiente;
+            }
+
+            delete actual;
+
+            if (!dirigido && origen != destino) {
+                eliminarArista(destino, origen);
+            }
+
+            return true;
+        }
+
+        anterior = actual;
+        actual = actual->siguiente;
+    }
+
+        return false;
+    }
 };
 
 #endif
