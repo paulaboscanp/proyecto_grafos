@@ -1,0 +1,4 @@
+bin/programa
+bin/pruebas
+.DS_Store
+*.o
