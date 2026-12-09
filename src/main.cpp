@@ -1,17 +1,36 @@
 #include <iostream>
 #include <string>
-#include "nodo.h"
+#include "grafo_lista.h"
 
 using namespace std;
 
 int main() {
-    Nodo<int> nodo1(0, 10);
-    Nodo<string> nodo2(1, "Maracaibo");
-    Nodo<char> nodo3(2, 'A');
+    GrafoLista<int> grafo;
 
-    cout << nodo1.dato << endl;
-    cout << nodo2.dato << endl;
-    cout << nodo3.dato << endl;
+    grafo.agregarVertice(10);
+    grafo.agregarVertice(20);
+    grafo.agregarVertice(30);
+
+    cout << "Orden del grafo: " << grafo.orden() << endl;
+
+    Nodo<int>* encontrado = grafo.buscarVertice(1);
+
+    if (encontrado != nullptr) {
+        cout << "Vertice encontrado: "
+             << encontrado->dato << endl;
+    }
+
+    if (grafo.buscarVertice(99) == nullptr) {
+        cout << "Vertice no encontrado" << endl;
+    }
+
+    GrafoLista<string> ciudades;
+
+    ciudades.agregarVertice("Maracaibo");
+    ciudades.agregarVertice("Caracas");
+
+    cout << "Orden del grafo de ciudades: "
+         << ciudades.orden() << endl;
 
     return 0;
 }
