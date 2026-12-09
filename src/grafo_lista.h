@@ -2,6 +2,7 @@
 #define GRAFO_LISTA_H
 
 #include "nodo.h"
+#include <iostream>
 #include <limits>
 #include <stdexcept>
 
@@ -140,35 +141,138 @@ public:
     bool eliminarArista(int origen, int destino) {
     Nodo<T>* nodo = buscarVertice(origen);
 
-    if (nodo == nullptr) {
-        return false;
-    }
-
-    Arista* actual = nodo->adyacentes;
-    Arista* anterior = nullptr;
-
-    while (actual != nullptr) {
-        if (actual->destino == destino) {
-            if (anterior == nullptr) {
-                nodo->adyacentes = actual->siguiente;
-            } else {
-                anterior->siguiente = actual->siguiente;
-            }
-
-            delete actual;
-
-            if (!dirigido && origen != destino) {
-                eliminarArista(destino, origen);
-            }
-
-            return true;
+        if (nodo == nullptr) {
+            return false;
         }
 
-        anterior = actual;
-        actual = actual->siguiente;
+        Arista* actual = nodo->adyacentes;
+        Arista* anterior = nullptr;
+
+        while (actual != nullptr) {
+            if (actual->destino == destino) {
+                if (anterior == nullptr) {
+                    nodo->adyacentes = actual->siguiente;
+                } else {
+                    anterior->siguiente = actual->siguiente;
+                }
+
+                delete actual;
+
+                if (!dirigido && origen != destino) {
+                    eliminarArista(destino, origen);
+                }
+
+                return true;
+            }
+
+            anterior = actual;
+            actual = actual->siguiente;
+        }
+
+            return false;
+        }
+
+        bool eliminarVertice(int id) {
+        Nodo<T>* actual = buscarVertice(id);
+
+        if (actual == nullptr) {
+            return false;
+        }
+
+        Nodo<T>* auxiliar = primero;
+
+        while (auxiliar != nullptr) {
+            eliminarArista(auxiliar->id, id);
+            auxiliar = auxiliar->siguiente;
+        }
+
+        while (actual->adyacentes != nullptr) {
+            Arista* arista = actual->adyacentes;
+            actual->adyacentes = arista->siguiente;
+            delete arista;
+        }
+
+        if (primero == actual) {
+            primero = actual->siguiente;
+        } else {
+            Nodo<T>* anterior = primero;
+
+            while (anterior->siguiente != actual) {
+                anterior = anterior->siguiente;
+            }
+
+            anterior->siguiente = actual->siguiente;
+        }
+
+        delete actual;
+        cantidad--;
+
+        return true;
     }
 
-        return false;
+        int grado(int id) {
+        Nodo<T>* nodo = buscarVertice(id);
+
+        if (nodo == nullptr) {
+            return -1;
+        }
+
+        int contador = 0;
+        Arista* actual = nodo->adyacentes;
+
+        while (actual != nullptr) {
+            contador++;
+
+            if (!dirigido && actual->destino == id) {
+                contador++;
+            }
+
+            actual = actual->siguiente;
+        }
+
+        return contador;
+    }
+
+        int obtenerPeso(int origen, int destino) {
+        Nodo<T>* nodo = buscarVertice(origen);
+
+        if (nodo == nullptr) {
+            return -1;
+        }
+
+        Arista* actual = nodo->adyacentes;
+
+        while (actual != nullptr) {
+            if (actual->destino == destino) {
+                return actual->peso;
+            }
+
+            actual = actual->siguiente;
+        }
+
+        return -1;
+    }
+
+        void mostrar() {
+        Nodo<T>* actual = primero;
+
+        while (actual != nullptr) {
+            std::cout << actual->id << " ("
+                      << actual->dato << "): ";
+
+            Arista* arista = actual->adyacentes;
+
+            while (arista != nullptr) {
+                std::cout << arista->destino
+                          << "[" << arista->peso << "] ";
+
+                arista = arista->siguiente;
+            }
+
+            std::cout << std::endl;
+
+            actual = actual->siguiente;
+        }
     }
 };
 
