@@ -1,5 +1,7 @@
 #include <iostream>
 #include "grafo_matriz.h"
+#include "grafo_lista.h"
+#include "algoritmos.h"
 
 using namespace std;
 
@@ -52,5 +54,39 @@ int main() {
     cout << "Conexion dirigida Y-X: "
          << dirigido.existeArista(y, x) << endl;
 
+
+GrafoLista<int> listaBFS;
+GrafoMatriz<int> matrizBFS;
+
+    for (int i = 0; i < 6; i++) {
+        listaBFS.agregarVertice(i);
+        matrizBFS.agregarVertice(i);
+    }
+
+    listaBFS.agregarArista(0, 1);
+    listaBFS.agregarArista(0, 2);
+    listaBFS.agregarArista(1, 3);
+    listaBFS.agregarArista(1, 4);
+    listaBFS.agregarArista(2, 5);
+
+    matrizBFS.agregarArista(0, 1);
+    matrizBFS.agregarArista(0, 2);
+    matrizBFS.agregarArista(1, 3);
+    matrizBFS.agregarArista(1, 4);
+    matrizBFS.agregarArista(2, 5);
+
+    cout << "\nBFS lista: ";
+
+    for (int id : BFS(listaBFS, 0)) {
+        cout << id << " ";
+    }
+
+    cout << "\nBFS matriz: ";
+
+    for (int id : BFS(matrizBFS, 0)) {
+        cout << id << " ";
+    }
+
+    cout << endl;     
     return 0;
 }
