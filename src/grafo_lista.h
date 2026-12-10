@@ -224,6 +224,10 @@ public:
             contador++;
 
             if (!dirigido && actual->destino == id) {
+                if (contador == std::numeric_limits<int>::max()) {
+                    throw std::overflow_error("Grado fuera de limite");
+                }
+
                 contador++;
             }
 
@@ -273,6 +277,14 @@ public:
 
             actual = actual->siguiente;
         }
+    }
+
+    bool existeVertice(int id) {
+        return buscarVertice(id) != nullptr;
+    }
+
+    int limiteIds() const {
+        return siguienteId;
     }
 };
 

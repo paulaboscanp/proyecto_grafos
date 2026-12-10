@@ -137,6 +137,86 @@ public:
 
         return true;
     }
+
+    bool eliminarVertice(int id) {
+        if (!existeVertice(id)) {
+            return false;
+        }
+
+        for (int i = 0; i < capacidad; i++) {
+            matriz[id][i] = -1;
+            matriz[i][id] = -1;
+        }
+
+        delete vertices[id];
+        vertices[id] = nullptr;
+
+        cantidad--;
+
+        return true;
+    }
+
+    int grado(int id) const {
+        if (!existeVertice(id)) {
+            return -1;
+        }
+
+        int contador = 0;
+
+        for (int i = 0; i < capacidad; i++) {
+            if (matriz[id][i] != -1) {
+                contador++;
+
+                if (!dirigido && i == id) {
+                    if (contador == std::numeric_limits<int>::max()) {
+                        throw std::overflow_error("Grado fuera de limite");
+                    }
+
+                    contador++;
+                }
+            }
+        }
+
+        return contador;
+    }
+
+    int obtenerPeso(int origen, int destino) const {
+        if (!existeArista(origen, destino)) {
+            return -1;
+        }
+
+        return matriz[origen][destino];
+    }
+
+    void mostrar() const {
+        std::cout << "ID\t";
+
+        for (int i = 0; i < capacidad; i++) {
+            if (existeVertice(i)) {
+                std::cout << i << "\t";
+            }
+        }
+
+        std::cout << std::endl;
+
+        for (int i = 0; i < capacidad; i++) {
+            if (existeVertice(i)) {
+                std::cout << i << "\t";
+
+                for (int j = 0; j < capacidad; j++) {
+                    if (existeVertice(j)) {
+                        std::cout << matriz[i][j] << "\t";
+                    }
+                }
+
+                std::cout << std::endl;
+            }
+        }
+    }
+
+    int limiteIds() const {
+        return capacidad;
+    }
 };
 
 #endif
