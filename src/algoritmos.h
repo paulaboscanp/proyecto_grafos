@@ -5,6 +5,7 @@
 #include <queue>
 #include <memory>
 #include <list>
+#include <stack>
 
 template <typename G>
 std::list<int> BFS(G& grafo, int inicio) {
@@ -36,6 +37,46 @@ std::list<int> BFS(G& grafo, int inicio) {
 
                 visitados[i] = true;
                 cola.push(i);
+            }
+        }
+    }
+
+    return recorrido;
+}
+
+template <typename G>
+std::list<int> DFS(G& grafo, int inicio) {
+    std::list<int> recorrido;
+
+    if (!grafo.existeVertice(inicio)) {
+        return recorrido;
+    }
+
+    int limite = grafo.limiteIds();
+
+    std::unique_ptr<bool[]> visitados(new bool[limite]());
+
+    std::stack<int> pila;
+
+    pila.push(inicio);
+
+    while (!pila.empty()) {
+        int actual = pila.top();
+        pila.pop();
+
+        if (visitados[actual]) {
+            continue;
+        }
+
+        visitados[actual] = true;
+        recorrido.push_back(actual);
+
+        for (int i = limite - 1; i >= 0; i--) {
+            if (grafo.existeVertice(i) &&
+                !visitados[i] &&
+                grafo.existeArista(actual, i)) {
+
+                pila.push(i);
             }
         }
     }

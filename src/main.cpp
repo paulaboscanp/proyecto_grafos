@@ -88,5 +88,20 @@ GrafoMatriz<int> matrizBFS;
     }
 
     cout << endl;     
+
+        cout << "\nDFS lista: ";
+
+    for (int id : DFS(listaBFS, 0)) {
+        cout << id << " ";
+    }
+
+    cout << "\nDFS matriz: ";
+
+    for (int id : DFS(matrizBFS, 0)) {
+        cout << id << " ";
+    }
+
+    cout << endl;
+
     return 0;
 }
