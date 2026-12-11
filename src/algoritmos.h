@@ -6,6 +6,7 @@
 #include <memory>
 #include <list>
 #include <stack>
+#include <limits>
 
 template <typename G>
 std::list<int> BFS(G& grafo, int inicio) {
@@ -82,6 +83,100 @@ std::list<int> DFS(G& grafo, int inicio) {
     }
 
     return recorrido;
+}
+
+struct ResultadoCamino {
+    bool encontrado;
+    long long distancia;
+    std::list<int> camino;
+};
+
+template <typename G>
+ResultadoCamino caminoCorto(G& grafo, int origen, int destino) {
+    ResultadoCamino resultado;
+
+    resultado.encontrado = false;
+    resultado.distancia = -1;
+
+    if (!grafo.existeVertice(origen) ||
+        !grafo.existeVertice(destino)) {
+        return resultado;
+    }
+
+    int limite = grafo.limiteIds();
+
+    long long infinito = std::numeric_limits<long long>::max();
+
+    std::unique_ptr<long long[]> distancias(new long long[limite]);
+    std::unique_ptr<int[]> anteriores(new int[limite]);
+    std::unique_ptr<bool[]> visitados(new bool[limite]());
+
+    for (int i = 0; i < limite; i++) {
+        distancias[i] = infinito;
+        anteriores[i] = -1;
+    }
+
+    distancias[origen] = 0;
+
+    for (int i = 0; i < limite; i++) {
+        int actual = -1;
+        long long menor = infinito;
+
+        for (int j = 0; j < limite; j++) {
+            if (grafo.existeVertice(j) &&
+                !visitados[j] &&
+                distancias[j] < menor) {
+
+                menor = distancias[j];
+                actual = j;
+            }
+        }
+
+        if (actual == -1) {
+            break;
+        }
+
+        visitados[actual] = true;
+
+        if (actual == destino) {
+            break;
+        }
+
+        for (int j = 0; j < limite; j++) {
+            if (!grafo.existeVertice(j) || visitados[j]) {
+                continue;
+            }
+
+            int peso = grafo.obtenerPeso(actual, j);
+
+            if (peso >= 0 &&
+                distancias[actual] <= infinito - peso) {
+
+                long long nuevaDistancia = distancias[actual] + peso;
+
+                if (nuevaDistancia < distancias[j]) {
+                    distancias[j] = nuevaDistancia;
+                    anteriores[j] = actual;
+                }
+            }
+        }
+    }
+
+    if (distancias[destino] == infinito) {
+        return resultado;
+    }
+
+    resultado.encontrado = true;
+    resultado.distancia = distancias[destino];
+
+    int actual = destino;
+
+    while (actual != -1) {
+        resultado.camino.push_front(actual);
+        actual = anteriores[actual];
+    }
+
+    return resultado;
 }
 
 #endif

@@ -103,5 +103,34 @@ GrafoMatriz<int> matrizBFS;
 
     cout << endl;
 
+    listaBFS.agregarArista(0, 5, 10);
+    matrizBFS.agregarArista(0, 5, 10);
+
+    ResultadoCamino resultadoLista = caminoCorto(listaBFS, 0, 5);
+
+    if (resultadoLista.encontrado) {
+        cout << "\nCamino corto lista: ";
+
+        for (int id : resultadoLista.camino) {
+            cout << id << " ";
+        }
+
+        cout << "\nDistancia: "
+             << resultadoLista.distancia << endl;
+    }
+
+    ResultadoCamino resultadoMatriz = caminoCorto(matrizBFS, 0, 5);
+
+    if (resultadoMatriz.encontrado) {
+        cout << "\nCamino corto matriz: ";
+
+        for (int id : resultadoMatriz.camino) {
+            cout << id << " ";
+        }
+
+        cout << "\nDistancia: "
+             << resultadoMatriz.distancia << endl;
+    }
+
     return 0;
 }
