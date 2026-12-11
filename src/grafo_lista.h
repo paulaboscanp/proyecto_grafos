@@ -65,6 +65,8 @@ public:
         return nuevo->id;
     }
 
+
+    private:
     Nodo<T>* buscarVertice(int id) {
         Nodo<T>* actual = primero;
 
@@ -79,6 +81,7 @@ public:
         return nullptr;
     }
 
+    public:
     int orden() const {
         return cantidad;
     }
@@ -285,6 +288,16 @@ public:
 
     int limiteIds() const {
         return siguienteId;
+    }
+
+    T obtenerDato(int id) {
+        Nodo<T>* nodo = buscarVertice(id);
+
+        if (nodo == nullptr) {
+            throw std::out_of_range("Vertice inexistente");
+        }
+
+        return nodo->dato;
     }
 };
 

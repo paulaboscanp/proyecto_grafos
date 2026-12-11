@@ -86,6 +86,7 @@ public:
         return vertices[id] != nullptr;
     }
 
+    private:
     const T* buscarVertice(int id) const {
         if (!existeVertice(id)) {
             return nullptr;
@@ -94,6 +95,8 @@ public:
         return vertices[id];
     }
 
+
+    public:
     int orden() const {
         return cantidad;
     }
@@ -217,6 +220,15 @@ public:
     int limiteIds() const {
         return capacidad;
     }
+
+    T obtenerDato(int id) const {
+        if (!existeVertice(id)) {
+            throw std::out_of_range("Vertice inexistente");
+        }
+
+        return *vertices[id];
+    }
+
 };
 
 #endif

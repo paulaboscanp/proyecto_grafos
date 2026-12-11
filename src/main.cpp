@@ -1,7 +1,6 @@
 #include <iostream>
-#include "grafo_matriz.h"
-#include "grafo_lista.h"
-#include "algoritmos.h"
+#include <string>
+#include "grafos.h"
 
 using namespace std;
 
@@ -131,6 +130,28 @@ GrafoMatriz<int> matrizBFS;
         cout << "\nDistancia: "
              << resultadoMatriz.distancia << endl;
     }
+
+        GrafoLista<string> ciudades;
+
+        int ciudad1 = ciudades.agregarVertice("Maracaibo");
+        int ciudad2 = ciudades.agregarVertice("Caracas");
+
+        ciudades.agregarArista(ciudad1, ciudad2);
+
+        cout << "\nGrafo de ciudades: ";
+        cout << ciudades.obtenerDato(ciudad1) << " - ";
+        cout << ciudades.obtenerDato(ciudad2) << endl;
+
+        GrafoMatriz<double> decimales;
+
+        int decimal1 = decimales.agregarVertice(2.5);
+        int decimal2 = decimales.agregarVertice(4.8);
+
+        decimales.agregarArista(decimal1, decimal2);
+
+        cout << "Grafo de decimales: ";
+        cout << decimales.obtenerDato(decimal1) << " - ";
+        cout << decimales.obtenerDato(decimal2) << endl;
 
     return 0;
 }
