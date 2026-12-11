@@ -213,31 +213,32 @@ public:
         return true;
     }
 
-        int grado(int id) {
+    int grado(int id) {
         Nodo<T>* nodo = buscarVertice(id);
 
         if (nodo == nullptr) {
             return -1;
         }
 
-        int contador = 0;
+        long long contador = 0;
+
         Arista* actual = nodo->adyacentes;
 
         while (actual != nullptr) {
             contador++;
 
             if (!dirigido && actual->destino == id) {
-                if (contador == std::numeric_limits<int>::max()) {
-                    throw std::overflow_error("Grado fuera de limite");
-                }
-
                 contador++;
             }
 
             actual = actual->siguiente;
         }
 
-        return contador;
+        if (contador > std::numeric_limits<int>::max()) {
+            throw std::overflow_error("Grado fuera de limite");
+        }
+
+        return static_cast<int>(contador);
     }
 
         int obtenerPeso(int origen, int destino) {
@@ -260,18 +261,17 @@ public:
         return -1;
     }
 
-        void mostrar() {
+    void mostrar() {
         Nodo<T>* actual = primero;
 
         while (actual != nullptr) {
-            std::cout << actual->id << " ("
-                      << actual->dato << "): ";
+            std::cout << actual->id << ": ";
 
             Arista* arista = actual->adyacentes;
 
             while (arista != nullptr) {
                 std::cout << arista->destino
-                          << "[" << arista->peso << "] ";
+                        << "[" << arista->peso << "] ";
 
                 arista = arista->siguiente;
             }

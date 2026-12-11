@@ -4,5 +4,9 @@ all:
 run:
 	./bin/programa
 
+test:
+	g++ -std=c++11 -Wall -Wextra -g -fsanitize=address,undefined src/pruebas.cpp -o bin/pruebas
+	./bin/pruebas
+
 clean:
-	rm -f bin/programa
+	rm -f bin/programa bin/pruebas

@@ -60,25 +60,29 @@ std::list<int> DFS(G& grafo, int inicio) {
     std::stack<int> pila;
 
     pila.push(inicio);
+    visitados[inicio] = true;
+    recorrido.push_back(inicio);
 
     while (!pila.empty()) {
         int actual = pila.top();
-        pila.pop();
+        bool encontrado = false;
 
-        if (visitados[actual]) {
-            continue;
-        }
-
-        visitados[actual] = true;
-        recorrido.push_back(actual);
-
-        for (int i = limite - 1; i >= 0; i--) {
+        for (int i = 0; i < limite; i++) {
             if (grafo.existeVertice(i) &&
                 !visitados[i] &&
                 grafo.existeArista(actual, i)) {
 
+                visitados[i] = true;
+                recorrido.push_back(i);
                 pila.push(i);
+
+                encontrado = true;
+                break;
             }
+        }
+
+        if (!encontrado) {
+            pila.pop();
         }
     }
 

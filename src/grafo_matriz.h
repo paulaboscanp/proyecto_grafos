@@ -21,6 +21,10 @@ public:
             throw std::invalid_argument("Capacidad invalida");
         }
 
+        if (capacidad > 5000) {
+            throw std::length_error("Capacidad demasiado grande");
+        }
+
         this->capacidad = capacidad;
         this->dirigido = dirigido;
         cantidad = 0;
@@ -164,23 +168,23 @@ public:
             return -1;
         }
 
-        int contador = 0;
+        long long contador = 0;
 
         for (int i = 0; i < capacidad; i++) {
             if (matriz[id][i] != -1) {
                 contador++;
 
                 if (!dirigido && i == id) {
-                    if (contador == std::numeric_limits<int>::max()) {
-                        throw std::overflow_error("Grado fuera de limite");
-                    }
-
                     contador++;
                 }
             }
         }
 
-        return contador;
+        if (contador > std::numeric_limits<int>::max()) {
+            throw std::overflow_error("Grado fuera de limite");
+        }
+
+        return static_cast<int>(contador);
     }
 
     int obtenerPeso(int origen, int destino) const {
