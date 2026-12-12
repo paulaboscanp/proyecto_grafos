@@ -64,6 +64,15 @@ void cargarEjemplo(G& grafo) {
         return;
     }
 
+    if (cantidad > grafo.limiteIds() && grafo.orden() == 0) {
+        // La lista puede crecer dinamicamente.
+    }
+
+    if (!grafo.tieneEspacio(cantidad)) {
+        cout << "No hay espacio suficiente." << endl;
+        return;
+    }
+
     int ids[100];
 
     for (int i = 0; i < cantidad; i++) {

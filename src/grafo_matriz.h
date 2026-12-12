@@ -233,6 +233,11 @@ public:
         return *vertices[id];
     }
 
+    bool tieneEspacio(int cantidadNueva) const {
+        return cantidadNueva >= 0 &&
+            cantidadNueva <= capacidad - cantidad;
+    }
+
 };
 
 #endif

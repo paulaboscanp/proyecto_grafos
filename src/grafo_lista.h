@@ -299,6 +299,12 @@ public:
 
         return nodo->dato;
     }
+
+    bool tieneEspacio(int cantidadNueva) const {
+        return cantidadNueva >= 0 &&
+            cantidadNueva <=
+            std::numeric_limits<int>::max() - siguienteId;
+    }
 };
 
 #endif
