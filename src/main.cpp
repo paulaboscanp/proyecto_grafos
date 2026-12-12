@@ -1,157 +1,339 @@
 #include <iostream>
 #include <string>
+#include <sstream>
+#include <fstream>
 #include "grafos.h"
 
 using namespace std;
 
-int main() {
-    GrafoMatriz<int> grafo;
+int leerEntero(string mensaje) {
+    string entrada;
+    int numero;
+    char extra;
 
-    int a = grafo.agregarVertice(10);
-    int b = grafo.agregarVertice(20);
-    int c = grafo.agregarVertice(30);
+    while (true) {
+        cout << mensaje;
 
-    grafo.agregarArista(a, b, 5);
-    grafo.agregarArista(b, c, 3);
+        if (!getline(cin, entrada)) {
+            throw runtime_error("Fin de entrada");
+        }
 
-    cout << "Conexion A-B: "
-         << grafo.existeArista(a, b) << endl;
+        stringstream lectura(entrada);
 
-    cout << "Conexion B-A: "
-         << grafo.existeArista(b, a) << endl;
+        if (lectura >> numero && !(lectura >> extra)) {
+            return numero;
+        }
 
-    cout << "Conexion invalida: "
-         << grafo.agregarArista(a, 150) << endl;
-
-    cout << "Conexion duplicada: "
-         << grafo.agregarArista(a, b) << endl;
-
-    cout << "Peso negativo: "
-         << grafo.agregarArista(a, c, -5) << endl;
-
-    cout << "Peso cero: "
-         << grafo.agregarArista(a, c, 0) << endl;
-
-    grafo.eliminarArista(a, b);
-
-    cout << "Conexion A-B eliminada: "
-         << !grafo.existeArista(a, b) << endl;
-
-    cout << "Conexion B-A eliminada: "
-         << !grafo.existeArista(b, a) << endl;
-
-    GrafoMatriz<int> dirigido(100, true);
-
-    int x = dirigido.agregarVertice(10);
-    int y = dirigido.agregarVertice(20);
-
-    dirigido.agregarArista(x, y);
-
-    cout << "Conexion dirigida X-Y: "
-         << dirigido.existeArista(x, y) << endl;
-
-    cout << "Conexion dirigida Y-X: "
-         << dirigido.existeArista(y, x) << endl;
-
-
-GrafoLista<int> listaBFS;
-GrafoMatriz<int> matrizBFS;
-
-    for (int i = 0; i < 6; i++) {
-        listaBFS.agregarVertice(i);
-        matrizBFS.agregarVertice(i);
+        cout << "Entrada invalida." << endl;
     }
+}
 
-    listaBFS.agregarArista(0, 1);
-    listaBFS.agregarArista(0, 2);
-    listaBFS.agregarArista(1, 3);
-    listaBFS.agregarArista(1, 4);
-    listaBFS.agregarArista(2, 5);
-
-    matrizBFS.agregarArista(0, 1);
-    matrizBFS.agregarArista(0, 2);
-    matrizBFS.agregarArista(1, 3);
-    matrizBFS.agregarArista(1, 4);
-    matrizBFS.agregarArista(2, 5);
-
-    cout << "\nBFS lista: ";
-
-    for (int id : BFS(listaBFS, 0)) {
-        cout << id << " ";
-    }
-
-    cout << "\nBFS matriz: ";
-
-    for (int id : BFS(matrizBFS, 0)) {
-        cout << id << " ";
-    }
-
-    cout << endl;     
-
-        cout << "\nDFS lista: ";
-
-    for (int id : DFS(listaBFS, 0)) {
-        cout << id << " ";
-    }
-
-    cout << "\nDFS matriz: ";
-
-    for (int id : DFS(matrizBFS, 0)) {
-        cout << id << " ";
+void mostrarRecorrido(const list<int>& recorrido) {
+    if (recorrido.empty()) {
+        cout << "No hay recorrido disponible.";
+    } else {
+        for (int id : recorrido) {
+            cout << id << " ";
+        }
     }
 
     cout << endl;
+}
 
-    listaBFS.agregarArista(0, 5, 10);
-    matrizBFS.agregarArista(0, 5, 10);
+template <typename G>
+void cargarEjemplo(G& grafo) {
+    ifstream archivo("bin/datos.txt");
 
-    ResultadoCamino resultadoLista = caminoCorto(listaBFS, 0, 5);
-
-    if (resultadoLista.encontrado) {
-        cout << "\nCamino corto lista: ";
-
-        for (int id : resultadoLista.camino) {
-            cout << id << " ";
-        }
-
-        cout << "\nDistancia: "
-             << resultadoLista.distancia << endl;
+    if (!archivo) {
+        cout << "No se pudo abrir el archivo." << endl;
+        return;
     }
 
-    ResultadoCamino resultadoMatriz = caminoCorto(matrizBFS, 0, 5);
-
-    if (resultadoMatriz.encontrado) {
-        cout << "\nCamino corto matriz: ";
-
-        for (int id : resultadoMatriz.camino) {
-            cout << id << " ";
-        }
-
-        cout << "\nDistancia: "
-             << resultadoMatriz.distancia << endl;
+    if (grafo.orden() != 0) {
+        cout << "El grafo debe estar vacio." << endl;
+        return;
     }
 
-        GrafoLista<string> ciudades;
+    string dato;
+    int cantidad;
 
-        int ciudad1 = ciudades.agregarVertice("Maracaibo");
-        int ciudad2 = ciudades.agregarVertice("Caracas");
+    if (!(archivo >> cantidad) ||
+        cantidad <= 0 ||
+        cantidad > 100) {
+        cout << "Cantidad invalida." << endl;
+        return;
+    }
 
-        ciudades.agregarArista(ciudad1, ciudad2);
+    int ids[100];
 
-        cout << "\nGrafo de ciudades: ";
-        cout << ciudades.obtenerDato(ciudad1) << " - ";
-        cout << ciudades.obtenerDato(ciudad2) << endl;
+    for (int i = 0; i < cantidad; i++) {
+        if (!(archivo >> dato)) {
+            cout << "Datos incompletos." << endl;
+            return;
+        }
 
-        GrafoMatriz<double> decimales;
+        ids[i] = grafo.agregarVertice(dato);
+    }
 
-        int decimal1 = decimales.agregarVertice(2.5);
-        int decimal2 = decimales.agregarVertice(4.8);
+    int origen, destino, peso;
 
-        decimales.agregarArista(decimal1, decimal2);
+    while (archivo >> origen >> destino >> peso) {
+        if (origen >= 0 && origen < cantidad &&
+            destino >= 0 && destino < cantidad) {
 
-        cout << "Grafo de decimales: ";
-        cout << decimales.obtenerDato(decimal1) << " - ";
-        cout << decimales.obtenerDato(decimal2) << endl;
+            grafo.agregarArista(
+                ids[origen], ids[destino], peso
+            );
+        }
+    }
+
+    cout << "Datos cargados." << endl;
+}
+
+template <typename G>
+void menu(G& grafo) {
+    int opcion;
+
+    do {
+        cout << "\n===== MENU DE GRAFOS =====" << endl;
+        cout << "1. Agregar vertice" << endl;
+        cout << "2. Agregar arista" << endl;
+        cout << "3. Eliminar vertice" << endl;
+        cout << "4. Eliminar arista" << endl;
+        cout << "5. Buscar vertice" << endl;
+        cout << "6. Buscar arista" << endl;
+        cout << "7. Mostrar grafo" << endl;
+        cout << "8. Orden del grafo" << endl;
+        cout << "9. Grado de un vertice" << endl;
+        cout << "10. Recorrido BFS" << endl;
+        cout << "11. Recorrido DFS" << endl;
+        cout << "12. Camino mas corto" << endl;
+        cout << "13. Cargar datos de ejemplo" << endl;
+        cout << "0. Volver" << endl;
+
+        opcion = leerEntero("Seleccione: ");
+
+        int id, origen, destino, peso;
+        string dato;
+
+        try {
+            switch (opcion) {
+                case 1:
+                    cout << "Dato: ";
+                    getline(cin, dato);
+
+                    id = grafo.agregarVertice(dato);
+
+                    cout << "Vertice agregado. ID: "
+                         << id << endl;
+                    break;
+
+                case 2:
+                    origen = leerEntero("Origen: ");
+                    destino = leerEntero("Destino: ");
+                    peso = leerEntero("Peso: ");
+
+                    if (grafo.agregarArista(
+                        origen, destino, peso)) {
+                        cout << "Arista agregada." << endl;
+                    } else {
+                        cout << "Arista invalida o duplicada."
+                             << endl;
+                    }
+                    break;
+
+                case 3:
+                    id = leerEntero("ID del vertice: ");
+
+                    if (grafo.eliminarVertice(id)) {
+                        cout << "Vertice eliminado." << endl;
+                    } else {
+                        cout << "Vertice inexistente." << endl;
+                    }
+                    break;
+
+                case 4:
+                    origen = leerEntero("Origen: ");
+                    destino = leerEntero("Destino: ");
+
+                    if (grafo.eliminarArista(origen, destino)) {
+                        cout << "Arista eliminada." << endl;
+                    } else {
+                        cout << "Arista inexistente." << endl;
+                    }
+                    break;
+
+                case 5:
+                    id = leerEntero("ID del vertice: ");
+
+                    if (grafo.existeVertice(id)) {
+                        cout << "Dato: "
+                             << grafo.obtenerDato(id) << endl;
+                    } else {
+                        cout << "Vertice inexistente." << endl;
+                    }
+                    break;
+
+                case 6:
+                    origen = leerEntero("Origen: ");
+                    destino = leerEntero("Destino: ");
+
+                    if (grafo.existeArista(origen, destino)) {
+                        cout << "Peso: "
+                             << grafo.obtenerPeso(origen, destino)
+                             << endl;
+                    } else {
+                        cout << "Arista inexistente." << endl;
+                    }
+                    break;
+
+                case 7:
+                    cout << "\nVertices:" << endl;
+
+                    for (int i = 0; i < grafo.limiteIds(); i++) {
+                        if (grafo.existeVertice(i)) {
+                            cout << i << ": "
+                                 << grafo.obtenerDato(i) << endl;
+                        }
+                    }
+
+                    cout << "\nAdyacencias:" << endl;
+                    grafo.mostrar();
+                    break;
+
+                case 8:
+                    cout << "Orden: "
+                         << grafo.orden() << endl;
+                    break;
+
+                case 9:
+                    id = leerEntero("ID del vertice: ");
+
+                    if (grafo.existeVertice(id)) {
+                        cout << "Grado: "
+                             << grafo.grado(id) << endl;
+                    } else {
+                        cout << "Vertice inexistente." << endl;
+                    }
+                    break;
+
+                case 10:
+                    id = leerEntero("Vertice inicial: ");
+
+                    cout << "BFS: ";
+                    mostrarRecorrido(BFS(grafo, id));
+                    break;
+
+                case 11:
+                    id = leerEntero("Vertice inicial: ");
+
+                    cout << "DFS: ";
+                    mostrarRecorrido(DFS(grafo, id));
+                    break;
+
+                case 12: {
+                    origen = leerEntero("Origen: ");
+                    destino = leerEntero("Destino: ");
+
+                    ResultadoCamino resultado =
+                        caminoCorto(grafo, origen, destino);
+
+                    if (resultado.encontrado) {
+                        cout << "Camino: ";
+                        mostrarRecorrido(resultado.camino);
+
+                        cout << "Distancia: "
+                             << resultado.distancia << endl;
+                    } else {
+                        cout << "No existe un camino." << endl;
+                    }
+                    break;
+                }
+
+                case 13:
+                    cargarEjemplo(grafo);
+                    break;
+
+                case 0:
+                    cout << "Volviendo al menu principal."
+                         << endl;
+                    break;
+
+                default:
+                    cout << "Opcion invalida." << endl;
+            }
+        } catch (const exception& error) {
+            if (!cin) {
+                throw;
+            }
+
+            cout << "Error: " << error.what() << endl;
+        }
+
+    } while (opcion != 0);
+}
+
+int main() {
+    int opcion;
+
+    try {
+        do {
+            cout << "\n===== LIBRERIA DE GRAFOS =====" << endl;
+            cout << "1. Lista de adyacencia" << endl;
+            cout << "2. Matriz de adyacencia" << endl;
+            cout << "0. Salir" << endl;
+
+            opcion = leerEntero("Seleccione: ");
+
+            if (opcion == 0) {
+                cout << "Programa finalizado." << endl;
+                break;
+            }
+
+            if (opcion != 1 && opcion != 2) {
+                cout << "Opcion invalida." << endl;
+                continue;
+            }
+
+            cout << "\n1. Grafo no dirigido" << endl;
+            cout << "2. Grafo dirigido" << endl;
+
+            int tipo = leerEntero("Seleccione: ");
+
+            if (tipo != 1 && tipo != 2) {
+                cout << "Tipo invalido." << endl;
+                continue;
+            }
+
+            bool dirigido = (tipo == 2);
+
+            try {
+                if (opcion == 1) {
+                    GrafoLista<string> grafo(dirigido);
+                    menu(grafo);
+                } else {
+                    int capacidad =
+                        leerEntero("Capacidad de la matriz: ");
+
+                    GrafoMatriz<string> grafo(
+                        capacidad, dirigido
+                    );
+
+                    menu(grafo);
+                }
+            } catch (const exception& error) {
+                if (!cin) {
+                    throw;
+                }
+
+                cout << "Error: " << error.what() << endl;
+            }
+
+        } while (opcion != 0);
+
+    } catch (const exception& error) {
+        cout << "\n" << error.what() << endl;
+    }
 
     return 0;
 }
